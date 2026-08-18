@@ -1,0 +1,557 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>อ่านดี | ร้านหนังสือ + Set Logic Functions</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Source+Serif+4:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#132435;
+    --paper:#EEF4FA;
+    --paper-dark:#DCE7F2;
+    --forest:#0F3557;
+    --forest-light:#1B4D77;
+    --brass:#3E8FC4;
+    --brass-light:#8FC4EA;
+    --burgundy:#215C8E;
+    --burgundy-light:#4E85B0;
+    --sage:#7DA6C9;
+    --line: rgba(19,36,53,0.14);
+    --radius: 14px;
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    margin:0;
+    background:var(--paper);
+    color:var(--ink);
+    font-family:'Source Serif 4', serif;
+    line-height:1.6;
+  }
+  h1,h2,h3,.display{
+    font-family:'Fraunces', serif;
+    font-weight:700;
+    letter-spacing:-0.01em;
+    margin:0;
+  }
+  .mono{
+    font-family:'IBM Plex Mono', monospace;
+  }
+  a{color:inherit;}
+  img{max-width:100%;display:block;}
+  button{font-family:inherit;cursor:pointer;}
+
+  /* ---------- Header ---------- */
+  header.site{
+    position:sticky; top:0; z-index:40;
+    background:var(--forest);
+    color:var(--paper);
+    border-bottom:1px solid rgba(246,241,228,0.12);
+  }
+  .header-inner{
+    max-width:1180px; margin:0 auto;
+    padding:14px 24px;
+    display:flex; align-items:center; justify-content:space-between;
+    gap:16px;
+  }
+  .logo{
+    display:flex; align-items:center; gap:10px;
+    text-decoration:none; color:var(--paper);
+  }
+  .logo-mark{
+    width:38px;height:38px;border-radius:8px;
+    background:linear-gradient(160deg, var(--brass), var(--burgundy));
+    display:flex;align-items:center;justify-content:center;
+    font-family:'Fraunces',serif; font-weight:700; font-size:19px; color:var(--forest);
+    box-shadow: 0 2px 0 rgba(0,0,0,0.15) inset;
+  }
+  .logo-text{display:flex;flex-direction:column;line-height:1.1;}
+  .logo-text .th{font-family:'Fraunces',serif;font-size:20px;font-weight:700;}
+  .logo-text .en{font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.14em;color:var(--brass-light);text-transform:uppercase;}
+  nav.main-nav{display:flex;gap:26px;font-size:14.5px;}
+  nav.main-nav a{
+    text-decoration:none;color:var(--paper);opacity:.82;
+    padding:6px 2px;border-bottom:2px solid transparent;
+    transition:opacity .15s, border-color .15s;
+  }
+  nav.main-nav a:hover, nav.main-nav a:focus-visible{opacity:1;border-color:var(--brass-light);}
+
+  /* ---------- Hero ---------- */
+  .hero{
+    background:
+      radial-gradient(1100px 420px at 82% -10%, rgba(176,141,87,0.16), transparent 60%),
+      var(--forest);
+    color:var(--paper);
+  }
+  .hero-inner{
+    max-width:1180px;margin:0 auto;padding:64px 24px 56px;
+    display:grid;grid-template-columns:1.05fr 0.95fr;gap:48px;align-items:center;
+  }
+  .eyebrow{
+    font-family:'IBM Plex Mono',monospace;font-size:12.5px;letter-spacing:.16em;
+    text-transform:uppercase;color:var(--brass-light);margin-bottom:14px;display:block;
+  }
+  .hero h1{font-size:clamp(30px,4vw,44px);line-height:1.15;color:var(--paper);}
+  .hero h1 span{color:var(--brass-light);}
+  .hero p.lead{
+    margin-top:16px;max-width:46ch;color:rgba(246,241,228,0.82);font-size:16.5px;
+  }
+  .hero-ctas{margin-top:26px;display:flex;gap:12px;flex-wrap:wrap;}
+  .btn{
+    border-radius:999px;padding:11px 22px;font-size:14.5px;border:1px solid transparent;
+    font-family:'Source Serif 4',serif;font-weight:600;
+  }
+  .btn-primary{background:var(--brass);color:var(--forest);}
+  .btn-primary:hover{background:var(--brass-light);}
+  .btn-ghost{background:transparent;color:var(--paper);border-color:rgba(246,241,228,0.4);}
+  .btn-ghost:hover{border-color:var(--paper);}
+
+  /* Venn diagram — signature element */
+  .venn-wrap{
+    background:rgba(246,241,228,0.05);
+    border:1px solid rgba(246,241,228,0.14);
+    border-radius:18px;padding:22px;
+  }
+  .venn-wrap .venn-caption{
+    font-family:'IBM Plex Mono',monospace;font-size:11.5px;color:var(--brass-light);
+    text-align:center;margin-bottom:6px;letter-spacing:.06em;
+  }
+  svg.venn{width:100%;height:auto;display:block;}
+  .venn circle, .venn path{
+    cursor:pointer;
+    transition:opacity .18s ease, transform .18s ease;
+    transform-origin:center;
+  }
+  .venn .region{opacity:0.86;}
+  .venn .region:hover{opacity:1;}
+  .venn .region.active{opacity:1;filter:drop-shadow(0 0 0 rgba(0,0,0,0));}
+  .venn text{
+    font-family:'IBM Plex Mono',monospace;pointer-events:none;
+    fill:var(--paper); font-size:13px;
+  }
+  .venn .set-label{font-family:'Fraunces',serif;font-weight:700;font-size:16px;}
+
+  /* ---------- Set logic panel ---------- */
+  section.setlogic{
+    max-width:1180px;margin:0 auto;padding:56px 24px 20px;
+  }
+  .section-head{max-width:64ch;margin-bottom:28px;}
+  .section-head .eyebrow{color:var(--burgundy);}
+  .section-head h2{font-size:clamp(24px,3vw,30px);color:var(--ink);}
+  .section-head p{color:rgba(31,42,36,0.72);margin-top:8px;font-size:15.5px;}
+
+  .filter-row{
+    display:flex;flex-wrap:wrap;gap:10px;margin-bottom:26px;
+  }
+  .set-chip{
+    display:flex;align-items:center;gap:8px;
+    border:1px solid var(--line);
+    background:#fff;
+    border-radius:12px;padding:10px 14px;
+    font-size:14px;
+    transition:border-color .15s, background .15s;
+  }
+  .set-chip .dot{width:9px;height:9px;border-radius:50%;}
+  .set-chip[data-mode="A"] .dot{background:var(--burgundy);}
+  .set-chip[data-mode="B"] .dot{background:var(--brass);}
+  .set-chip[data-mode="AandB"] .dot{background:linear-gradient(90deg,var(--burgundy),var(--brass));}
+  .set-chip[data-mode="AorB"] .dot{background:var(--forest);}
+  .set-chip[data-mode="AnotB"] .dot{background:var(--burgundy-light);}
+  .set-chip[data-mode="BnotA"] .dot{background:var(--brass-light);}
+  .set-chip[data-mode="all"] .dot{background:var(--sage);}
+  .set-chip:hover{border-color:var(--ink);}
+  .set-chip.active{background:var(--forest);color:var(--paper);border-color:var(--forest);}
+  .set-chip .count{
+    font-family:'IBM Plex Mono',monospace;font-size:11.5px;opacity:.7;
+    background:rgba(31,42,36,0.08);padding:1px 7px;border-radius:999px;
+  }
+  .set-chip.active .count{background:rgba(246,241,228,0.18);}
+
+  .notation-card{
+    background:var(--forest);color:var(--paper);
+    border-radius:var(--radius);padding:22px 24px;margin-bottom:36px;
+    display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:18px 28px;
+  }
+  .notation-card .item .label{
+    font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--brass-light);
+    letter-spacing:.04em;
+  }
+  .notation-card .item .value{
+    font-family:'IBM Plex Mono',monospace;font-size:15px;margin-top:5px;
+    color:var(--paper);word-break:break-word;
+  }
+  .notation-card .item .value b{color:var(--brass-light);font-weight:600;}
+
+  /* ---------- Categories ---------- */
+  .cat-row{
+    display:flex;gap:10px;flex-wrap:wrap;margin-bottom:30px;
+  }
+  .cat-chip{
+    border:1px solid var(--line);background:var(--paper-dark);
+    border-radius:999px;padding:8px 16px;font-size:14px;
+  }
+  .cat-chip.active{background:var(--ink);color:var(--paper);border-color:var(--ink);}
+  .cat-chip:hover{border-color:var(--ink);}
+
+  /* ---------- Product grid ---------- */
+  .result-meta{
+    font-family:'IBM Plex Mono',monospace;font-size:12.5px;color:rgba(31,42,36,0.6);
+    margin-bottom:16px;
+  }
+  .grid{
+    display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));
+    gap:20px;padding-bottom:70px;
+  }
+  .card{
+    background:#fff;border:1px solid var(--line);border-radius:var(--radius);
+    overflow:hidden;display:flex;flex-direction:column;
+    transition:transform .15s ease, box-shadow .15s ease;
+  }
+  .card:hover{transform:translateY(-3px);box-shadow:0 10px 24px rgba(31,42,36,0.10);}
+  .cover{
+    height:150px;display:flex;align-items:center;justify-content:center;
+    font-family:'Fraunces',serif;font-weight:700;font-size:15px;text-align:center;
+    color:var(--paper);padding:14px;position:relative;
+  }
+  .cover .badges{position:absolute;top:10px;left:10px;display:flex;gap:6px;flex-wrap:wrap;}
+  .badge{
+    font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.03em;
+    padding:3px 8px;border-radius:999px;background:rgba(0,0,0,0.28);color:#fff;
+  }
+  .badge.sale{background:var(--burgundy);}
+  .badge.rec{background:var(--brass);color:var(--forest);}
+  .card-body{padding:14px 16px 16px;display:flex;flex-direction:column;gap:6px;flex:1;}
+  .card-body .cat{font-family:'IBM Plex Mono',monospace;font-size:10.5px;color:var(--sage);text-transform:uppercase;letter-spacing:.06em;}
+  .card-body .title{font-family:'Fraunces',serif;font-weight:600;font-size:16px;line-height:1.3;}
+  .card-body .author{font-size:13px;color:rgba(31,42,36,0.6);}
+  .price-row{margin-top:auto;display:flex;align-items:baseline;gap:8px;padding-top:8px;}
+  .price{font-family:'IBM Plex Mono',monospace;font-weight:600;font-size:15px;color:var(--burgundy);}
+  .price.old{font-weight:400;font-size:12.5px;color:rgba(31,42,36,0.4);text-decoration:line-through;}
+  .price.reg{color:var(--ink);}
+  .empty-state{
+    grid-column:1/-1;text-align:center;padding:50px 20px;color:rgba(31,42,36,0.55);
+    font-family:'IBM Plex Mono',monospace;font-size:13.5px;
+  }
+
+  footer{
+    background:var(--forest);color:rgba(246,241,228,0.7);
+    padding:30px 24px;font-size:13px;text-align:center;
+  }
+  footer b{color:var(--paper);}
+
+  @media (max-width:880px){
+    .hero-inner{grid-template-columns:1fr;padding-top:44px;}
+    nav.main-nav{display:none;}
+  }
+  :focus-visible{outline:2px solid var(--brass);outline-offset:2px;}
+</style>
+</head>
+<body>
+
+<header class="site">
+  <div class="header-inner">
+    <a class="logo" href="#top">
+      <span class="logo-mark">อ</span>
+      <span class="logo-text">
+        <span class="th">อ่านดี</span>
+        <span class="en">Bookstore · Set Logic</span>
+      </span>
+    </a>
+    <nav class="main-nav">
+      <a href="#venn">ตรรกะเซต</a>
+      <a href="#categories">หมวดหมู่</a>
+      <a href="#products">สินค้า</a>
+    </nav>
+  </div>
+</header>
+
+<section class="hero" id="top">
+  <div class="hero-inner">
+    <div>
+      <span class="eyebrow">Discrete Mathematics · Set Theory Demo</span>
+      <h1>แนะนำหนังสือด้วย<br><span>ตรรกะเซต (Set Logic)</span></h1>
+      <p class="lead">
+        ระบบร้านหนังสือนี้ใช้ทฤษฎีเซตจากคณิตศาสตร์ดิสครีตในการคัดเลือกและแสดงผลสินค้า
+        โดยกำหนด <b>Set A</b> คือ "สินค้าลดราคา" และ <b>Set B</b> คือ "สินค้าแนะนำ"
+        แล้วคำนวณ Union, Intersection และ Difference แบบเรียลไทม์
+      </p>
+      <div class="hero-ctas">
+        <a class="btn btn-primary" href="#venn">ดูแผนภาพเซต</a>
+        <a class="btn btn-ghost" href="#products">เลือกซื้อหนังสือ</a>
+      </div>
+    </div>
+
+    <div class="venn-wrap" id="venn">
+      <div class="venn-caption">แตะวงกลม/พื้นที่ทับซ้อน เพื่อกรองสินค้าตามเซต</div>
+      <svg class="venn" viewBox="0 0 460 300" role="group" aria-label="แผนภาพเวนน์ของ Set A และ Set B">
+        <circle class="region" data-mode="A" cx="185" cy="150" r="105" fill="#215C8E" opacity="0.82"></circle>
+        <circle class="region" data-mode="B" cx="285" cy="150" r="105" fill="#3E8FC4" opacity="0.82" style="mix-blend-mode:normal;"></circle>
+        <path class="region" data-mode="AandB"
+              d="M235,60 A105,105 0 0,1 235,240 A105,105 0 0,1 235,60 Z"
+              fill="#8FC4EA" opacity="0"></path>
+        <text x="140" y="95" class="set-label">A</text>
+        <text x="330" y="95" class="set-label">B</text>
+        <text x="140" y="150" text-anchor="middle">ลดราคา</text>
+        <text x="330" y="150" text-anchor="middle">แนะนำ</text>
+        <text x="235" y="150" text-anchor="middle">A∩B</text>
+      </svg>
+    </div>
+  </div>
+</section>
+
+<section class="setlogic">
+  <div class="section-head">
+    <span class="eyebrow mono">SET FUNCTIONS</span>
+    <h2>Set A และ Set B ของเว็บไซต์นี้</h2>
+    <p>
+      Set A = {สินค้าที่ "ลดราคา"} และ Set B = {สินค้าที่ "แนะนำ"} — เลือกโหมดด้านล่างเพื่อดูผลลัพธ์ของฟังก์ชันเซตแต่ละแบบ
+      ตัวเลขและรายชื่อจะคำนวณจากข้อมูลสินค้าจริงด้วย JavaScript (Union / Intersection / Difference)
+    </p>
+  </div>
+
+  <div class="filter-row" id="filterRow">
+    <button class="set-chip active" data-mode="all"><span class="dot"></span>ทั้งหมด (U) <span class="count" id="cnt-all">0</span></button>
+    <button class="set-chip" data-mode="A"><span class="dot"></span>Set A · ลดราคา <span class="count" id="cnt-A">0</span></button>
+    <button class="set-chip" data-mode="B"><span class="dot"></span>Set B · แนะนำ <span class="count" id="cnt-B">0</span></button>
+    <button class="set-chip" data-mode="AandB"><span class="dot"></span>A ∩ B · สุดคุ้ม <span class="count" id="cnt-AandB">0</span></button>
+    <button class="set-chip" data-mode="AorB"><span class="dot"></span>A ∪ B · น่าสนใจ <span class="count" id="cnt-AorB">0</span></button>
+    <button class="set-chip" data-mode="AnotB"><span class="dot"></span>A − B · ลดราคาอย่างเดียว <span class="count" id="cnt-AnotB">0</span></button>
+    <button class="set-chip" data-mode="BnotA"><span class="dot"></span>B − A · แนะนำอย่างเดียว <span class="count" id="cnt-BnotA">0</span></button>
+  </div>
+
+  <div class="notation-card mono" id="notationCard">
+    <!-- filled by JS -->
+  </div>
+</section>
+
+<section class="setlogic" id="categories" style="padding-top:0;">
+  <div class="section-head" style="margin-bottom:14px;">
+    <span class="eyebrow mono">หมวดหมู่</span>
+    <h2 style="font-size:22px;">เลือกดูตามหมวดหนังสือ</h2>
+  </div>
+  <div class="cat-row" id="catRow"></div>
+</section>
+
+<section class="setlogic" id="products" style="padding-top:0;">
+  <div class="result-meta" id="resultMeta"></div>
+  <div class="grid" id="grid"></div>
+</section>
+
+<footer>
+  <p><b>อ่านดี Bookstore</b> — สาธิตการประยุกต์ใช้ทฤษฎีเซต (Set Theory) ในระบบแนะนำสินค้าจริง<br>
+  วิชาคณิตศาสตร์ดิสครีต · Union · Intersection · Difference</p>
+</footer>
+
+<script>
+/* ============================================================
+   ข้อมูลสินค้า (Universe / เอกภพสัมพัทธ์ U)
+   ============================================================ */
+const books = [
+  { id: 1,  title: "เจ้าชายน้อย",              author: "อองตวน เดอ แซงเตกซูเปรี", category: "นิยาย",     price: 129, oldPrice: 180, sale: true,  recommended: true  },
+  { id: 2,  title: "ปรัชญาชีวิตประจำวัน",       author: "สมชาย ใจดี",              category: "จิตวิทยา", price: 199, oldPrice: 259, sale: true,  recommended: false },
+  { id: 3,  title: "คิดเร็ว คิดช้า",             author: "แดเนียล คาห์นะมัน",       category: "จิตวิทยา", price: 350, oldPrice: 350, sale: false, recommended: true  },
+  { id: 4,  title: "โต๊ะโตะจัง เด็กหญิงข้างหน้าต่าง", author: "เท็ตสึโกะ คุโรยานางิ", category: "เด็ก",     price: 175, oldPrice: 220, sale: true,  recommended: true  },
+  { id: 5,  title: "ธุรกิจพันล้านในหนึ่งวัน",     author: "วิชัย รุ่งเรือง",          category: "ธุรกิจ",   price: 280, oldPrice: 280, sale: false, recommended: false },
+  { id: 6,  title: "คณิตศาสตร์แสนสนุก",          author: "กองบรรณาธิการ",           category: "วิชาการ",  price: 149, oldPrice: 199, sale: true,  recommended: false },
+  { id: 7,  title: "ประวัติศาสตร์โลกฉบับย่อ",     author: "ยูวัล โนอาห์ แฮรารี",     category: "วิชาการ",  price: 310, oldPrice: 310, sale: false, recommended: true  },
+  { id: 8,  title: "นิทานอีสปฉบับสมบูรณ์",       author: "อีสป",                    category: "เด็ก",     price: 99,  oldPrice: 140, sale: true,  recommended: true  },
+  { id: 9,  title: "กลยุทธ์การลงทุนแบบเซียน",    author: "ปิยะ มั่งมี",              category: "ธุรกิจ",   price: 259, oldPrice: 259, sale: false, recommended: true  },
+  { id: 10, title: "บันทึกลับของนักเขียนหนุ่ม",   author: "อารีย์ ศิลปิน",            category: "นิยาย",    price: 189, oldPrice: 240, sale: true,  recommended: false },
+  { id: 11, title: "จิตวิทยาความสำเร็จ",         author: "นภา เข้มแข็ง",             category: "จิตวิทยา", price: 220, oldPrice: 279, sale: true,  recommended: true  },
+  { id: 12, title: "เขียนโค้ดฉบับมือใหม่",        author: "ทีมงานดิจิทัล",           category: "วิชาการ",  price: 269, oldPrice: 269, sale: false, recommended: false },
+];
+
+const coverPalette = ["#0F3557", "#215C8E", "#3E8FC4", "#1B4D77", "#4E85B0"];
+
+/* ============================================================
+   SET LOGIC FUNCTIONS — ฟังก์ชันตรรกะเซต (คณิตศาสตร์ดิสครีต)
+   Set A = สินค้าที่ "ลดราคา" (sale === true)
+   Set B = สินค้าที่ "แนะนำ"   (recommended === true)
+   ทุกฟังก์ชันทำงานกับ JS Set ของ "id สินค้า"
+   ============================================================ */
+
+// สร้าง Set A และ Set B จากข้อมูลสินค้าทั้งหมด (Universe)
+function buildSetA(items) {
+  return new Set(items.filter(b => b.sale).map(b => b.id));
+}
+function buildSetB(items) {
+  return new Set(items.filter(b => b.recommended).map(b => b.id));
+}
+
+// UNION:  A ∪ B = สมาชิกที่อยู่ใน A หรือ B (หรือทั้งคู่)
+function union(setA, setB) {
+  return new Set([...setA, ...setB]);
+}
+
+// INTERSECTION: A ∩ B = สมาชิกที่อยู่ใน A และ B พร้อมกัน
+function intersection(setA, setB) {
+  return new Set([...setA].filter(id => setB.has(id)));
+}
+
+// DIFFERENCE: A − B = สมาชิกที่อยู่ใน A แต่ไม่อยู่ใน B
+function difference(setA, setB) {
+  return new Set([...setA].filter(id => !setB.has(id)));
+}
+
+// COMPLEMENT: A' (เทียบกับเอกภพสัมพัทธ์ U) = สมาชิกใน U ที่ไม่อยู่ใน A
+function complement(setA, universe) {
+  return new Set([...universe].filter(id => !setA.has(id)));
+}
+
+// ตัวช่วยแปลง Set ของ id -> รายชื่อหนังสือ
+function idsToTitles(idSet) {
+  return [...idSet].map(id => books.find(b => b.id === id).title);
+}
+
+/* ============================================================
+   คำนวณเซตทั้งหมดล่วงหน้า
+   ============================================================ */
+const universe   = new Set(books.map(b => b.id));
+const setA       = buildSetA(books);
+const setB       = buildSetB(books);
+const setAandB   = intersection(setA, setB);
+const setAorB    = union(setA, setB);
+const setAnotB   = difference(setA, setB);
+const setBnotA   = difference(setB, setA);
+const setNeither = complement(setAorB, universe);
+
+const modeToSet = {
+  all:   universe,
+  A:     setA,
+  B:     setB,
+  AandB: setAandB,
+  AorB:  setAorB,
+  AnotB: setAnotB,
+  BnotA: setBnotA,
+};
+
+/* ============================================================
+   State
+   ============================================================ */
+let currentMode = "all";
+let currentCategory = "ทั้งหมด";
+
+/* ============================================================
+   RENDER: การ์ดแสดงตัวเลขของแต่ละเซต (chip counts)
+   ============================================================ */
+function renderCounts() {
+  Object.keys(modeToSet).forEach(mode => {
+    const el = document.getElementById("cnt-" + mode);
+    if (el) el.textContent = modeToSet[mode].size;
+  });
+}
+
+/* ============================================================
+   RENDER: การ์ดสรุป notation ทางคณิตศาสตร์
+   ============================================================ */
+function renderNotationCard() {
+  const card = document.getElementById("notationCard");
+  const rows = [
+    ["|U| (สินค้าทั้งหมด)", universe.size + " รายการ"],
+    ["A = {ลดราคา}", "|A| = " + setA.size],
+    ["B = {แนะนำ}", "|B| = " + setB.size],
+    ["A ∩ B (สุดคุ้ม)", "|A∩B| = " + setAandB.size + "  → " + (idsToTitles(setAandB)[0] || "-") + (setAandB.size > 1 ? " ฯลฯ" : "")],
+    ["A ∪ B (น่าสนใจ)", "|A∪B| = " + setAorB.size],
+    ["A − B (ลดราคาอย่างเดียว)", "|A−B| = " + setAnotB.size],
+    ["B − A (แนะนำอย่างเดียว)", "|B−A| = " + setBnotA.size],
+    ["(A∪B)′ (ราคาปกติ ไม่แนะนำ)", "|·| = " + setNeither.size],
+  ];
+  card.innerHTML = rows.map(([label, value]) =>
+    `<div class="item"><div class="label">${label}</div><div class="value">${value}</div></div>`
+  ).join("");
+}
+
+/* ============================================================
+   หมวดหมู่ (Categories)
+   ============================================================ */
+function getCategories() {
+  return ["ทั้งหมด", ...new Set(books.map(b => b.category))];
+}
+function renderCategoryRow() {
+  const row = document.getElementById("catRow");
+  row.innerHTML = getCategories().map(cat =>
+    `<button class="cat-chip${cat === currentCategory ? " active" : ""}" data-cat="${cat}">${cat}</button>`
+  ).join("");
+  row.querySelectorAll(".cat-chip").forEach(btn => {
+    btn.addEventListener("click", () => {
+      currentCategory = btn.dataset.cat;
+      renderCategoryRow();
+      renderGrid();
+    });
+  });
+}
+
+/* ============================================================
+   RENDER: ตะแกรงสินค้า ตามเซตที่เลือก + หมวดหมู่ที่เลือก
+   ============================================================ */
+function renderGrid() {
+  const idsInMode = modeToSet[currentMode];
+  let list = books.filter(b => idsInMode.has(b.id));
+  if (currentCategory !== "ทั้งหมด") {
+    list = list.filter(b => b.category === currentCategory);
+  }
+
+  const grid = document.getElementById("grid");
+  const meta = document.getElementById("resultMeta");
+  meta.textContent = `mode: ${currentMode}  ·  category: ${currentCategory}  ·  ผลลัพธ์ ${list.length} รายการ`;
+
+  if (list.length === 0) {
+    grid.innerHTML = `<div class="empty-state">— ไม่พบสินค้าที่ตรงเงื่อนไขเซตนี้ —</div>`;
+    return;
+  }
+
+  grid.innerHTML = list.map((b, i) => {
+    const badges = `${b.sale ? '<span class="badge sale">Set A · ลดราคา</span>' : ""}${b.recommended ? '<span class="badge rec">Set B · แนะนำ</span>' : ""}`;
+    const priceHtml = b.sale
+      ? `<span class="price">฿${b.price}</span><span class="price old">฿${b.oldPrice}</span>`
+      : `<span class="price reg">฿${b.price}</span>`;
+    const color = coverPalette[i % coverPalette.length];
+    return `
+      <div class="card">
+        <div class="cover" style="background:${color};">
+          <div class="badges">${badges}</div>
+          <span>${b.title}</span>
+        </div>
+        <div class="card-body">
+          <span class="cat">${b.category}</span>
+          <span class="title">${b.title}</span>
+          <span class="author">${b.author}</span>
+          <div class="price-row">${priceHtml}</div>
+        </div>
+      </div>`;
+  }).join("");
+}
+
+/* ============================================================
+   Interactions: filter chips + Venn diagram
+   ============================================================ */
+function setMode(mode) {
+  currentMode = mode;
+  document.querySelectorAll(".set-chip").forEach(c => c.classList.toggle("active", c.dataset.mode === mode));
+  document.querySelectorAll(".venn .region").forEach(r => r.classList.toggle("active", r.dataset.mode === mode));
+  renderGrid();
+}
+
+document.querySelectorAll(".set-chip").forEach(chip => {
+  chip.addEventListener("click", () => setMode(chip.dataset.mode));
+});
+document.querySelectorAll(".venn .region").forEach(region => {
+  region.addEventListener("click", () => setMode(region.dataset.mode));
+  region.setAttribute("tabindex", "0");
+  region.addEventListener("keydown", e => {
+    if (e.key === "Enter" || e.key === " ") { e.preventDefault(); setMode(region.dataset.mode); }
+  });
+});
+
+/* ============================================================
+   Init
+   ============================================================ */
+renderCounts();
+renderNotationCard();
+renderCategoryRow();
+renderGrid();
+</script>
+</body>
+</html>
